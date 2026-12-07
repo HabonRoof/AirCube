@@ -1,0 +1,9 @@
+substitutions:
+  room_name: portable
+  wifi_ip: pms9103-portable.local
+  # Nixie clock J3, display board unplugged.
+  # GPIO4 is J3 pin 4 (ESP TX -> PMS RXD). GPIO7 is J3 pin 6 (ESP RX <- PMS TXD).
+  pms_tx_pin: GPIO4
+  pms_rx_pin: GPIO7
+  # TPS61022 EN. High turns on the nixie board +5V rail that feeds J3 pin 9.
+  boost_5v_pin: GPIO35

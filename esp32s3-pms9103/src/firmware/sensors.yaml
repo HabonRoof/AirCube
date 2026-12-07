@@ -1,0 +1,91 @@
+sensor:
+  - platform: pmsx003
+    type: PMSX003
+    uart_id: uart_pms
+    update_interval: 30s
+    pm_1_0:
+      name: "PM 1.0"
+      id: pm10
+    pm_2_5:
+      name: "PM 2.5"
+      id: pm25
+    pm_10_0:
+      name: "PM 10"
+      id: pm100
+    pm_1_0_std:
+      name: "PM 1.0 CF1"
+      entity_category: diagnostic
+    pm_2_5_std:
+      name: "PM 2.5 CF1"
+      entity_category: diagnostic
+    pm_10_0_std:
+      name: "PM 10 CF1"
+      entity_category: diagnostic
+    pm_0_3um:
+      name: "Particles >0.3um"
+    pm_0_5um:
+      name: "Particles >0.5um"
+    pm_1_0um:
+      name: "Particles >1.0um"
+    pm_2_5um:
+      name: "Particles >2.5um"
+    pm_5_0um:
+      name: "Particles >5.0um"
+    pm_10_0um:
+      name: "Particles >10um"
+
+  - platform: uptime
+    name: Uptime Sensor
+    id: uptime_sensor
+    update_interval: 60s
+    on_raw_value:
+      then:
+        - text_sensor.template.publish:
+            id: uptime_human
+            state: !lambda |-
+              int seconds = round(id(uptime_sensor).raw_state);
+              int days = seconds / (24 * 3600);
+              seconds = seconds % (24 * 3600);
+              int hours = seconds / 3600;
+              seconds = seconds % 3600;
+              int minutes = seconds / 60;
+              seconds = seconds % 60;
+              return (
+                (days ? to_string(days) + "d " : "") +
+                (hours ? to_string(hours) + "h " : "") +
+                (minutes ? to_string(minutes) + "m " : "") +
+                (to_string(seconds) + "s")
+              ).c_str();
+
+  - platform: debug
+    free:
+      name: "Heap Free"
+      id: heap_free
+    block:
+      name: "Heap Max Block"
+      id: heap_max_block
+    loop_time:
+      name: "Loop Time"
+      id: loop_time
+
+  - platform: wifi_signal
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: copy
+    source_id: wifi_signal_db
+    id: wifi_signal_percent
+    name: "WiFi Signal Percent"
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+    unit_of_measurement: "Signal %"
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    name: "Uptime"
+    id: uptime_human
+    icon: mdi:clock-start
+    entity_category: diagnostic
