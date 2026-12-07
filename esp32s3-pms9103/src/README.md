@@ -81,6 +81,25 @@ PMS_TX=GPIO36 PMS_RX=GPIO37 ./build.sh compile
 | 41 / 42 | DFPlayer UART。模組沒焊上就可以拿來當 PMS UART |
 | 1、14、21、36、37、40、47、48 | 模組焊盤上沒有走出線，要自己焊線 |
 
+## 已編譯韌體
+
+ESPHome 2024.12.0 已編成這兩個檔，在 `src/firmware/dist/`：
+
+| 檔案 | 用途 |
+| --- | --- |
+| `pms9103-portable.factory.bin` | 整包映像，從 0x0 燒錄 |
+| `pms9103-portable.ota.bin` | 之後做 OTA 用 |
+
+這包是用 `secrets.example.yaml` 的佔位 Wi-Fi 編的。燒進去後若連不上家裡的網路，會開熱點 `PMS9103 Portal`，密碼 `12345678`。要改成自己的 Wi-Fi，先填 `secrets.yaml` 再執行 `./build.sh compile`。
+
+用 USB-A 轉 USB-C 線，在接得上 CP2102 的電腦燒錄：
+
+```bash
+esptool.py --chip esp32s3 --port /dev/ttyUSB0 --baud 460800 write_flash 0x0 pms9103-portable.factory.bin
+```
+
+Windows 的序列埠通常是 `COMx`。
+
 ## 編譯與燒錄
 
 ```bash
