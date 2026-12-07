@@ -1,0 +1,67 @@
+esphome:
+  name: pms9103-${room_name}
+  friendly_name: PMS9103 ${room_name}
+  # DevKitC-1 board flags turn on native USB (GPIO19/GPIO20). This nixie
+  # board wires those pins to the display strap and VIN status, and the
+  # USB-C receptacle goes to the CP2102 instead.
+  platformio_options:
+    build_unflags:
+      - "-DARDUINO_USB_MODE=1"
+    build_flags:
+      - "-DARDUINO_USB_MODE=0"
+      - "-DARDUINO_USB_CDC_ON_BOOT=0"
+  on_boot:
+    then:
+      - lambda: |-
+          setCpuFrequencyMhz(80);
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: arduino
+
+# Nixie main board USB-C goes to the CP2102, which is ESP32-S3 UART0
+# (GPIO43 TX / GPIO44 RX). Native USB on GPIO19/GPIO20 is not wired.
+logger:
+  baud_rate: 115200
+  hardware_uart: UART0
+
+api:
+  password: ""
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: ""
+
+mqtt:
+  reboot_timeout: 0s
+  broker: !secret mqtt_broker
+  log_topic:
+    topic: debug
+    level: NONE
+
+web_server:
+  port: 80
+
+uart:
+  - id: uart_pms
+    tx_pin: $pms_tx_pin
+    rx_pin: $pms_rx_pin
+    baud_rate: 9600
+
+switch:
+  - platform: gpio
+    pin: $boost_5v_pin
+    id: boost_5v
+    name: "5V Boost"
+    restore_mode: ALWAYS_ON
+    entity_category: config
+
+debug:
+  update_interval: 5s
+
+packages:
+  sensors: !include sensors.yaml

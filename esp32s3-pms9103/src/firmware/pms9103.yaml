@@ -1,0 +1,8 @@
+# ESP32-S3 + Plantower PMS9103M
+# ESPHome 2024.12.0, same release the AirCube tree was brought up on.
+# Packages, secrets, API, OTA, MQTT and the web server follow Firmware/aircube.yaml.
+
+packages:
+  wifi: !include wifi.yaml
+  device: !include device.yaml
+  custom: !include custom.yaml
